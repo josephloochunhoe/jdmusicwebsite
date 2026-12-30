@@ -23,8 +23,12 @@ export function trialClick(href) {
   try {
     const url = new URL(href);
     if (url.hostname !== 'wa.me') return null;
-    const match = (url.searchParams.get('text') || '').match(/book a trial(?: ([a-z]+))? lesson/i);
-    return match ? { instrument: match[1] ? match[1].toLowerCase() : 'not_chosen' } : null;
+    const message = url.searchParams.get('text') || '';
+    const match = message.match(/book(?:ing)? a trial(?: ([a-z]+))? lesson/i);
+    if (!match) return null;
+    const selection = message.match(/^Instrument:[ \t]*(guitar|piano|drums?|vocals?|bass|ukulele)[ \t]*$/im)?.[1].toLowerCase();
+    const instrument = { drums: 'drum', vocals: 'vocal' }[selection] || selection || match[1]?.toLowerCase();
+    return { instrument: instrument || 'not_chosen' };
   } catch {
     return null;
   }

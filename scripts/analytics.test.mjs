@@ -86,3 +86,16 @@ test('recognises trial WhatsApp links and their instrument, ignoring other links
     assert.equal(trialClick(href), null, href);
   }
 });
+
+test('trial WhatsApp messages use the booking template and prefill the chosen instrument', async () => {
+  const { trialUrl, TRIAL_URL } = await import('../src/lib/contact.js');
+  const expected = "Hi! I’m interested in booking a trial lesson with JD.Music Academy.\n\nStudent’s age:\nInstrument:\nPreferred studio (Kajang / Sri Hartamas / Online):\nPrevious experience (if any):\n\n(Sent from the JD.Music Academy website)";
+  const message = href => new URL(href).searchParams.get('text');
+  assert.equal(message(TRIAL_URL), expected);
+  assert.equal(new URL(TRIAL_URL).pathname, '/60174370443');
+  for (const [instrument, name] of Object.entries({ guitar: 'Guitar', piano: 'Piano', drum: 'Drums', vocal: 'Vocals', bass: 'Bass' })) {
+    assert.equal(message(trialUrl(instrument)), expected.replace('Instrument:', `Instrument: ${name}`));
+  }
+  const legacy = 'https://wa.me/60174370443?text=' + encodeURIComponent("I'd like to book a trial guitar lesson.");
+  assert.deepEqual(trialClick(legacy), { instrument: 'guitar' });
+});

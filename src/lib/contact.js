@@ -8,17 +8,19 @@ export const whatsappUrl = message => `https://wa.me/60174370443?text=${encodeUR
 
 const SIGN_OFF = '(Sent from the JD. Music Academy website)';
 
-// `instrument` is the lesson word, e.g. "guitar", "drum", "vocal".
+// Keep the same booking template for all trial buttons, prefilling the selected instrument.
 export function trialUrl(instrument) {
+  const instrumentName = { drum: 'Drums', vocal: 'Vocals' }[instrument] ||
+    (instrument ? instrument[0].toUpperCase() + instrument.slice(1) : '');
   const lines = [
-    "Hi Jeevan! I'm messaging you from the JD. Music Academy website.",
-    instrument ? `I'd like to book a trial ${instrument} lesson.` : "I'd like to book a trial lesson.",
+    'Hi! I’m interested in booking a trial lesson with JD.Music Academy.',
     '',
-    "Student's age: ",
-    ...(instrument ? [] : ['Instrument: ']),
-    'Preferred studio (Kajang / Sri Hartamas / online): ',
+    'Student’s age:',
+    instrumentName ? `Instrument: ${instrumentName}` : 'Instrument:',
+    'Preferred studio (Kajang / Sri Hartamas / Online):',
+    'Previous experience (if any):',
     '',
-    SIGN_OFF,
+    '(Sent from the JD.Music Academy website)',
   ];
   return whatsappUrl(lines.join('\n'));
 }
